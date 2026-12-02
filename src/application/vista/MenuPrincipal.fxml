@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane prefHeight="760.0" prefWidth="1360.0" stylesheets="@../application.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controlador.CPrincipal">
+
+    <!-- MENÚ LATERAL IZQUIERDO -->
+    <left>
+        <VBox prefWidth="235.0" spacing="8.0" styleClass="panel-lateral">
+            <padding>
+                <Insets bottom="20.0" left="16.0" right="16.0" top="22.0" />
+            </padding>
+
+            <VBox spacing="2.0">
+                <Label styleClass="titulo-marca" text="Kelly's Browctory" />
+                <Label styleClass="subtitulo-cursiva" text="Punto de Venta" />
+            </VBox>
+
+            <Separator style="-fx-padding: 8 0 8 0;" />
+
+            <Button fx:id="btnProductos" maxWidth="Infinity" onAction="#abrirProductos" styleClass="boton-menu" text="Catálogo y Productos" />
+            <Button fx:id="btnInventario" maxWidth="Infinity" onAction="#abrirInventario" styleClass="boton-menu" text="Control de Inventario" />
+            <Button fx:id="btnVentas" maxWidth="Infinity" onAction="#abrirVentas" styleClass="boton-menu" text="Punto de Venta" />
+            <Button fx:id="btnDevoluciones" maxWidth="Infinity" onAction="#abrirDevoluciones" styleClass="boton-menu" text="Devoluciones" />
+            <Button fx:id="btnReportes" maxWidth="Infinity" onAction="#abrirReportes" styleClass="boton-menu" text="Reportes PDF" />
+            <Button fx:id="btnIA" maxWidth="Infinity" onAction="#abrirIA" styleClass="boton-menu" text="Asistente IA" />
+
+            <Region VBox.vgrow="ALWAYS" />
+
+            <Label styleClass="subtitulo-cursiva" text="Repostería" />
+        </VBox>
+    </left>
+
+    <!-- ÁREA CENTRAL DINÁMICA -->
+    <center>
+        <StackPane fx:id="contenedorModulo" style="-fx-background-color: #FDF8F9;" />
+    </center>
+
+</BorderPane>

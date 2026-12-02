@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="18.0" stylesheets="@../application.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controlador.CInventario">
+    <padding>
+        <Insets bottom="20.0" left="24.0" right="24.0" top="20.0" />
+    </padding>
+
+    <!-- ENCABEZADO + BANNER DE ALERTA DE STOCK BAJO -->
+    <HBox alignment="CENTER_LEFT" spacing="16.0">
+        <VBox spacing="2.0">
+            <Label styleClass="titulo-seccion" style="-fx-font-size: 20px; -fx-text-fill: #C46D82;" text="Control de Inventario y Existencias" />
+            <Label styleClass="subtitulo-cursiva" text="Entradas de producción, mermas, ajustes físicos y monitoreo de stock mínimo" />
+        </VBox>
+        <Region HBox.hgrow="ALWAYS" />
+        <HBox fx:id="boxAlertaStock" alignment="CENTER_LEFT" spacing="10.0" styleClass="alerta-stock-bajo">
+            <Label fx:id="lblAlertaStock" style="-fx-text-fill: #B84A52; -fx-font-weight: bold;" text="Sin alertas de stock bajo" />
+            <Button onAction="#filtrarStockBajo" styleClass="boton-peligro" text="Ver Críticos" />
+        </HBox>
+    </HBox>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <HBox spacing="20.0" VBox.vgrow="ALWAYS">
+
+        <!-- IZQUIERDA: REGISTRAR MOVIMIENTO -->
+        <VBox prefWidth="370.0" spacing="12.0" styleClass="tarjeta-blanca">
+            <padding>
+                <Insets bottom="18.0" left="18.0" right="18.0" top="18.0" />
+            </padding>
+
+            <Label styleClass="titulo-seccion" text="Registrar Movimiento" />
+
+            <VBox spacing="4.0">
+                <Label styleClass="etiqueta-campo" text="Producto *" />
+                <ComboBox fx:id="cmbProducto" maxWidth="Infinity" onAction="#alSeleccionarProducto" promptText="Selecciona un producto..." />
+            </VBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="12.0" style="-fx-background-color: #FDF8F9; -fx-padding: 10; -fx-background-radius: 10; -fx-border-color: #F2DCE2; -fx-border-radius: 10;">
+                <Label styleClass="etiqueta-campo" text="Existencia actual:" />
+                <Label fx:id="lblStockActual" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #C46D82;" text="-" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label styleClass="etiqueta-campo" text="Mínimo:" />
+                <Label fx:id="lblStockMinimo" style="-fx-font-weight: bold; -fx-text-fill: #8C4A5A;" text="-" />
+            </HBox>
+
+            <VBox spacing="4.0">
+                <Label styleClass="etiqueta-campo" text="Tipo de Movimiento *" />
+                <ComboBox fx:id="cmbTipoMovimiento" maxWidth="Infinity" onAction="#alCambiarTipo" />
+            </VBox>
+
+            <VBox spacing="4.0">
+                <Label fx:id="lblCantidad" styleClass="etiqueta-campo" text="Cantidad *" />
+                <TextField fx:id="txtCantidad" promptText="Ej. 12" />
+            </VBox>
+
+            <VBox spacing="4.0">
+                <Label styleClass="etiqueta-campo" text="Motivo / Observación *" />
+                <TextArea fx:id="txtMotivo" prefRowCount="3" promptText="Ej. Horneado del día, merma por decoración, conteo físico..." wrapText="true" />
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS" />
+
+            <Button maxWidth="Infinity" onAction="#aplicarMovimiento" styleClass="boton-primario" text="Aplicar Movimiento" />
+        </VBox>
+
+        <!-- DERECHA: PESTAÑAS DE EXISTENCIAS E HISTORIAL -->
+        <TabPane styleClass="tarjeta-blanca" tabClosingPolicy="UNAVAILABLE" HBox.hgrow="ALWAYS">
+            <tabs>
+                <Tab text="Existencias Actuales">
+                    <content>
+                        <VBox spacing="10.0">
+                            <padding>
+                                <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
+                            </padding>
+                            <HBox spacing="10.0">
+                                <TextField fx:id="txtBuscarExistencia" onKeyReleased="#buscarExistencias" prefWidth="260.0" promptText="Buscar producto..." />
+                                <Button onAction="#mostrarTodosProductos" styleClass="boton-secundario" text="Mostrar Todos" />
+                            </HBox>
+                            <TableView fx:id="tablaExistencias" VBox.vgrow="ALWAYS">
+                                <columns>
+                                    <TableColumn fx:id="colExCodigo" prefWidth="85.0" text="Código" />
+                                    <TableColumn fx:id="colExNombre" prefWidth="210.0" text="Producto" />
+                                    <TableColumn fx:id="colExCategoria" prefWidth="130.0" text="Categoría" />
+                                    <TableColumn fx:id="colExActual" prefWidth="95.0" text="Stock Actual" />
+                                    <TableColumn fx:id="colExMinimo" prefWidth="95.0" text="Stock Mínimo" />
+                                </columns>
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                </columnResizePolicy>
+                            </TableView>
+                        </VBox>
+                    </content>
+                </Tab>
+
+                <Tab text="Historial de Movimientos">
+                    <content>
+                        <VBox spacing="10.0">
+                            <padding>
+                                <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
+                            </padding>
+                            <TableView fx:id="tablaHistorial" VBox.vgrow="ALWAYS">
+                                <columns>
+								    <TableColumn fx:id="colMovFecha" prefWidth="135.0" text="Fecha y Hora" />
+								    <TableColumn fx:id="colMovProducto" prefWidth="190.0" text="Producto" />
+								    <TableColumn fx:id="colMovTipo" prefWidth="105.0" text="Tipo" />
+								    <TableColumn fx:id="colMovCantidad" prefWidth="85.0" text="Cantidad" />
+								    <TableColumn fx:id="colMovUsuario" prefWidth="130.0" text="Responsable" />
+								    <TableColumn fx:id="colMovMotivo" prefWidth="210.0" text="Motivo" />
+								</columns>
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                </columnResizePolicy>
+                            </TableView>
+                        </VBox>
+                    </content>
+                </Tab>
+            </tabs>
+        </TabPane>
+
+    </HBox>
+</VBox>

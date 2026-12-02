@@ -173,3 +173,39 @@
 .check-box:selected .mark {
     -fx-background-color: #C46D82;
 }
+
+/* --- Menú Lateral --- */
+.boton-menu {
+    -fx-background-color: transparent;
+    -fx-text-fill: #6E555B;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 11px 16px;
+    -fx-background-radius: 12px;
+    -fx-cursor: hand;
+}
+
+.boton-menu:hover {
+    -fx-background-color: #F4DCE3;
+    -fx-text-fill: #B8566D;
+}
+
+.boton-menu-activo {
+    -fx-background-color: #D98A9C;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 11px 16px;
+    -fx-background-radius: 12px;
+}
+
+/* --- Badges / Alertas de Stock --- */
+.alerta-stock-bajo {
+    -fx-background-color: #FDECEC;
+    -fx-border-color: #F5C6CA;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 10px 14px;
+}

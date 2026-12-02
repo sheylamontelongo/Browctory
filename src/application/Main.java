@@ -11,7 +11,7 @@ public class Main extends Application {
     @Override
     public void start(Stage primaryStage) {
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("/application/vista/Productos.fxml"));
+            Parent root = FXMLLoader.load(getClass().getResource("/application/vista/MenuPrincipal.fxml"));
             Scene scene = new Scene(root);
             scene.getStylesheets().add(getClass().getResource("application.css").toExternalForm());
             primaryStage.setTitle("Kelly's Browctory - Sistema Punto de Venta");
