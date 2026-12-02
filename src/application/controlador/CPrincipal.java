@@ -44,7 +44,7 @@ public class CPrincipal {
 
     @FXML
     private void abrirReportes() {
-        AlertasUI.info("Próximo módulo", "El módulo de Reportes se habilitará en el paso 4.");
+        cargarVista("/application/vista/Reportes.fxml", btnReportes);
     }
 
     @FXML
