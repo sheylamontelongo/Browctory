@@ -1,1 +1,175 @@
-/* JavaFX CSS - Leave this comment until you have at least create one rule which uses -fx-Property */
+/* ==========================================================================
+   SISTEMA DE DISEÑO - KELLY'S BROWCTORY POS
+   Paleta: Rosa empolvado, crema suave, blanco cálido y texto chocolate grisáceo
+   ========================================================================== */
+
+.root {
+    -fx-font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #FDF8F9;
+    -fx-text-fill: #4A3B3E;
+}
+
+/* --- Encabezados y Tipografía --- */
+.titulo-marca {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #C46D82;
+}
+
+.subtitulo-cursiva {
+    -fx-font-family: "Georgia", "Palatino Linotype", serif;
+    -fx-font-style: italic;
+    -fx-font-size: 13px;
+    -fx-text-fill: #9E7B83;
+}
+
+.titulo-seccion {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5C4449;
+}
+
+.etiqueta-campo {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6E555B;
+}
+
+/* --- Contenedores tipo Tarjeta (Cards) --- */
+.tarjeta-blanca {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16px;
+    -fx-border-color: #F2DCE2;
+    -fx-border-radius: 16px;
+    -fx-border-width: 1.2px;
+    -fx-effect: dropshadow(three-pass-box, rgba(196, 109, 130, 0.08), 12, 0, 0, 4);
+}
+
+.panel-lateral {
+    -fx-background-color: #FAF0F3;
+    -fx-border-color: #F0D5DD;
+    -fx-border-width: 0 1.2px 0 0;
+}
+
+/* --- Campos de Texto y ComboBox --- */
+.text-field, .text-area, .combo-box {
+    -fx-background-color: #FFFDFD;
+    -fx-background-radius: 10px;
+    -fx-border-color: #E8CCD4;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1.2px;
+    -fx-padding: 7px 11px;
+    -fx-text-fill: #4A3B3E;
+    -fx-prompt-text-fill: #B89CA3;
+}
+
+.text-field:focused, .text-area:focused, .combo-box:focused {
+    -fx-border-color: #D98A9C;
+    -fx-background-color: #FFFFFF;
+    -fx-effect: dropshadow(three-pass-box, rgba(217, 138, 156, 0.2), 6, 0, 0, 0);
+}
+
+.text-area .content {
+    -fx-background-color: #FFFDFD;
+    -fx-background-radius: 10px;
+}
+
+/* --- Botones --- */
+.boton-primario {
+    -fx-background-color: #D98A9C;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12px;
+    -fx-padding: 9px 18px;
+    -fx-cursor: hand;
+}
+
+.boton-primario:hover {
+    -fx-background-color: #C46D82;
+}
+
+.boton-secundario {
+    -fx-background-color: #F8E8EC;
+    -fx-text-fill: #8C4A5A;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12px;
+    -fx-border-color: #ECCBD4;
+    -fx-border-radius: 12px;
+    -fx-padding: 8px 15px;
+    -fx-cursor: hand;
+}
+
+.boton-secundario:hover {
+    -fx-background-color: #F2D8DF;
+}
+
+.boton-peligro {
+    -fx-background-color: #FDECEC;
+    -fx-text-fill: #B84A52;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12px;
+    -fx-border-color: #F5C6CA;
+    -fx-border-radius: 12px;
+    -fx-padding: 8px 15px;
+    -fx-cursor: hand;
+}
+
+.boton-peligro:hover {
+    -fx-background-color: #F9D6D9;
+}
+
+/* --- Tabla (TableView) --- */
+.table-view {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12px;
+    -fx-border-color: #F2DCE2;
+    -fx-border-radius: 12px;
+    -fx-padding: 4px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #FAF0F3;
+    -fx-background-radius: 10px 10px 0 0;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #EDD3DB transparent;
+    -fx-padding: 8px;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #7A4955;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.table-row-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #F9EFF2 transparent;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #FFFBFD;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #F7DFE6;
+    -fx-text-fill: #4A3B3E;
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: #4A3B3E;
+}
+
+/* --- CheckBox --- */
+.check-box .box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D98A9C;
+    -fx-border-radius: 5px;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: #C46D82;
+}

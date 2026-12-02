@@ -1,24 +1,24 @@
 package application;
 
-import application.modelo.Conexion_SQL;
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        // Prueba de conexión usando exactamente la clase del maestro
-        Conexion_SQL db = new Conexion_SQL(
-            "localhost\\SQLEXPRESS;encrypt=true;trustServerCertificate=true",
-            "ReposteriaPOS",
-            "sa",
-            "12345"
-        );
-
-        if (db.getConexion() != null) {
-            System.out.println("🚀 Listo para arrancar el POS de Repostería.");
-            db.cerrarConexion();
+        try {
+            Parent root = FXMLLoader.load(getClass().getResource("/application/vista/Productos.fxml"));
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(getClass().getResource("application.css").toExternalForm());
+            primaryStage.setTitle("Kelly's Browctory - Sistema Punto de Venta");
+            primaryStage.setScene(scene);
+            primaryStage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
