@@ -4,21 +4,21 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane prefHeight="760.0" prefWidth="1360.0" stylesheets="@../application.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controlador.CPrincipal">
+<BorderPane prefHeight="780.0" prefWidth="1380.0" stylesheets="@../application.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controlador.CPrincipal">
 
-    <!-- MENÚ LATERAL IZQUIERDO -->
+    <!-- MENÚ LATERAL PLUM WINE -->
     <left>
-        <VBox prefWidth="235.0" spacing="8.0" styleClass="panel-lateral">
+        <VBox prefWidth="245.0" spacing="10.0" styleClass="panel-lateral">
             <padding>
-                <Insets bottom="20.0" left="16.0" right="16.0" top="22.0" />
+                <Insets bottom="22.0" left="18.0" right="18.0" top="24.0" />
             </padding>
 
-            <VBox spacing="2.0">
-                <Label styleClass="titulo-marca" text="Kelly's Browctory" />
-                <Label styleClass="subtitulo-cursiva" text="Punto de Venta" />
+            <VBox spacing="3.0" style="-fx-background-color: rgba(255,255,255,0.06); -fx-padding: 14; -fx-background-radius: 18;">
+                <Label styleClass="titulo-marca" text="Kelly's&#10;Browctory" wrapText="true" />
+                <Label styleClass="subtitulo-cursiva-claro" text="Bakery &amp; Sweet Studio" />
             </VBox>
 
-            <Separator style="-fx-padding: 8 0 8 0;" />
+            <Region prefHeight="8.0" />
 
             <Button fx:id="btnProductos" maxWidth="Infinity" onAction="#abrirProductos" styleClass="boton-menu" text="Catálogo y Productos" />
             <Button fx:id="btnInventario" maxWidth="Infinity" onAction="#abrirInventario" styleClass="boton-menu" text="Control de Inventario" />
@@ -29,13 +29,16 @@
 
             <Region VBox.vgrow="ALWAYS" />
 
-            <Label styleClass="subtitulo-cursiva" text="Repostería" />
+            <VBox spacing="6.0" style="-fx-background-color: #8C1D3B; -fx-padding: 12; -fx-background-radius: 16;">
+                <Label style="-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 12px;" text="Turno Activo" />
+                <Label styleClass="subtitulo-cursiva-claro" text="Administradora Repostería" />
+            </VBox>
         </VBox>
     </left>
 
-    <!-- ÁREA CENTRAL DINÁMICA -->
+    <!-- ÁREA CENTRAL -->
     <center>
-        <StackPane fx:id="contenedorModulo" style="-fx-background-color: #FDF8F9;" />
+        <StackPane fx:id="contenedorModulo" style="-fx-background-color: #FBF4F5;" />
     </center>
 
 </BorderPane>
