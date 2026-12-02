@@ -3,6 +3,8 @@ module Browctory {
     requires javafx.fxml;
     requires transitive javafx.graphics;
     requires java.sql;
+    requires jasperreports;
+    requires java.desktop;
 
     opens application to javafx.graphics, javafx.fxml;
     opens application.controlador to javafx.fxml;
