@@ -34,7 +34,7 @@ public class CPrincipal {
 
     @FXML
     private void abrirVentas() {
-        AlertasUI.info("Próximo módulo", "El módulo de Punto de Venta se habilitará en el paso 3.");
+        cargarVista("/application/vista/PuntoVenta.fxml", btnVentas);
     }
 
     @FXML

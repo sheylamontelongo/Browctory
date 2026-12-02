@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="16.0" stylesheets="@../application.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controlador.CVentas">
+    <padding>
+        <Insets bottom="18.0" left="22.0" right="22.0" top="18.0" />
+    </padding>
+
+    <!-- FILA SUPERIOR BENTO -->
+    <HBox spacing="14.0">
+        <VBox spacing="4.0" styleClass="bento-cranberry" HBox.hgrow="ALWAYS">
+            <padding>
+                <Insets bottom="13.0" left="20.0" right="20.0" top="13.0" />
+            </padding>
+            <Label style="-fx-font-family: 'Georgia'; -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;" text="Punto de Venta &amp; Pedidos Personalizados" />
+            <Label styleClass="subtitulo-cursiva-claro" text="Cobro en mostrador, pedidos por redes sociales, anticipos y generación de ticket" />
+        </VBox>
+
+        <VBox alignment="CENTER_LEFT" prefWidth="215.0" spacing="3.0" styleClass="bento-ballet">
+            <padding>
+                <Insets bottom="12.0" left="18.0" right="18.0" top="12.0" />
+            </padding>
+            <Label styleClass="etiqueta-campo" text="FOLIO DE VENTA" />
+            <Label fx:id="lblFolio" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #4A1A33;" text="KB-261201-001" />
+        </VBox>
+    </HBox>
+
+    <!-- CONTENIDO PRINCIPAL ASIMÉTRICO -->
+    <HBox spacing="18.0" VBox.vgrow="ALWAYS">
+
+        <!-- IZQUIERDA: SELECCIÓN DE PRODUCTOS -->
+        <VBox prefWidth="445.0" spacing="12.0" styleClass="bento-blanco">
+            <padding>
+                <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
+            </padding>
+
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <Label styleClass="titulo-seccion" text="Menú Disponible" />
+                <Region HBox.hgrow="ALWAYS" />
+                <TextField fx:id="txtBuscarProducto" onKeyReleased="#filtrarCatalogo" prefWidth="205.0" promptText="Buscar postre o código..." />
+            </HBox>
+
+            <TableView fx:id="tablaCatalogo" onMouseClicked="#alSeleccionarProductoCatalogo" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colCatCodigo" prefWidth="72.0" text="Código" />
+                    <TableColumn fx:id="colCatNombre" prefWidth="175.0" text="Producto" />
+                    <TableColumn fx:id="colCatPrecio" prefWidth="80.0" text="Precio" />
+                    <TableColumn fx:id="colCatStock" prefWidth="65.0" text="Disp." />
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                </columnResizePolicy>
+            </TableView>
+
+            <!-- Bloque inferior Crema para agregar cantidad al carrito -->
+            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="bento-crema">
+                <padding>
+                    <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
+                </padding>
+                <ImageView fx:id="imgSeleccionado" fitHeight="56.0" fitWidth="56.0" pickOnBounds="true" preserveRatio="true" />
+                <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                    <Label fx:id="lblProductoSeleccionado" styleClass="etiqueta-campo" text="Selecciona un producto de la lista" wrapText="true" />
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <Label style="-fx-font-size: 12px;" text="Cant.:" />
+                        <TextField fx:id="txtCantidadAgregar" prefWidth="65.0" text="1" />
+                        <Button maxWidth="Infinity" onAction="#agregarAlCarrito" styleClass="boton-primario" text="+ Agregar" HBox.hgrow="ALWAYS" />
+                    </HBox>
+                </VBox>
+            </HBox>
+        </VBox>
+
+        <!-- DERECHA: CARRITO, DATOS DE ENTREGA Y TOTALES -->
+        <VBox spacing="12.0" HBox.hgrow="ALWAYS">
+
+            <!-- Carrito -->
+            <VBox spacing="10.0" styleClass="bento-blanco" VBox.vgrow="ALWAYS">
+                <padding>
+                    <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <Label styleClass="titulo-seccion" text="Carrito de Compra" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Button onAction="#quitarDelCarrito" styleClass="boton-peligro" text="Quitar Fila" />
+                    <Button onAction="#vaciarCarrito" styleClass="boton-secundario" text="Cancelar Todo" />
+                </HBox>
+
+                <TableView fx:id="tablaCarrito" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colCarCodigo" prefWidth="80.0" text="Código" />
+                        <TableColumn fx:id="colCarProducto" prefWidth="200.0" text="Producto" />
+                        <TableColumn fx:id="colCarCant" prefWidth="70.0" text="Cant." />
+                        <TableColumn fx:id="colCarPrecio" prefWidth="90.0" text="P. Unit." />
+                        <TableColumn fx:id="colCarSubtotal" prefWidth="100.0" text="Importe" />
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+
+            <!-- Datos de Pedido + Resumen Financiero -->
+            <HBox spacing="14.0">
+                <!-- Datos Cliente / Pedido -->
+                <VBox spacing="8.0" styleClass="bento-blanco" HBox.hgrow="ALWAYS">
+                    <padding>
+                        <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
+                    </padding>
+                    <Label styleClass="titulo-seccion" text="Datos del Cliente / Pedido" />
+
+                    <HBox spacing="8.0">
+                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="etiqueta-campo" text="Cliente" />
+                            <TextField fx:id="txtCliente" text="Público General" />
+                        </VBox>
+                        <VBox prefWidth="145.0" spacing="3.0">
+                            <Label styleClass="etiqueta-campo" text="Fecha Entrega (Pedido)" />
+                            <DatePicker fx:id="dpFechaEntrega" promptText="Opcional" />
+                        </VBox>
+                    </HBox>
+
+                    <HBox spacing="8.0">
+                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="etiqueta-campo" text="Dirección de Entrega" />
+                            <TextField fx:id="txtDireccion" promptText="Entrega en taller o domicilio..." />
+                        </VBox>
+                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="etiqueta-campo" text="Especificaciones / Dedicatoria" />
+                            <TextField fx:id="txtEspecificaciones" promptText="Ej. Sabor fresa, feliz cumple..." />
+                        </VBox>
+                    </HBox>
+
+                    <HBox alignment="CENTER_LEFT" spacing="12.0">
+                        <CheckBox fx:id="chkAplicarIVA" onAction="#recalcularTotales" style="-fx-text-fill: #4A1A33; -fx-font-weight: bold;" text="Incluir IVA (16%)" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label styleClass="etiqueta-campo" text="Descuento ($):" />
+                        <TextField fx:id="txtDescuento" onKeyReleased="#recalcularTotales" prefWidth="85.0" text="0.00" />
+                        <Label styleClass="etiqueta-campo" text="Anticipo ($):" />
+                        <TextField fx:id="txtAnticipo" onKeyReleased="#recalcularTotales" prefWidth="85.0" promptText="Total" />
+                    </HBox>
+                </VBox>
+
+                <!-- Bloque Ticket Final (Ballet Slipper) -->
+                <VBox prefWidth="250.0" spacing="7.0" styleClass="bento-ballet">
+                    <padding>
+                        <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
+                    </padding>
+                    <Label styleClass="titulo-seccion" text="Resumen de Cobro" />
+                    <HBox>
+                        <Label text="Subtotal:" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblSubtotal" style="-fx-font-weight: bold;" text="\$0.00" />
+                    </HBox>
+                    <HBox>
+                        <Label text="Impuestos:" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblImpuestos" style="-fx-font-weight: bold;" text="\$0.00" />
+                    </HBox>
+                    <HBox>
+                        <Label text="Descuento:" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblDescuento" style="-fx-font-weight: bold;" text="-\$0.00" />
+                    </HBox>
+                    <Separator />
+                    <HBox alignment="CENTER_LEFT">
+                        <Label style="-fx-font-size: 15px; -fx-font-weight: bold;" text="TOTAL:" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblTotal" style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #8C1D3B;" text="\$0.00" />
+                    </HBox>
+                    <HBox>
+                        <Label style="-fx-font-size: 12px;" text="Saldo pendiente:" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblSaldoPendiente" style="-fx-font-weight: bold; -fx-text-fill: #4A1A33;" text="\$0.00" />
+                    </HBox>
+                    <Region VBox.vgrow="ALWAYS" />
+                    <Button maxWidth="Infinity" onAction="#confirmarVenta" styleClass="boton-primario" text="Confirmar &amp; Ticket" />
+                </VBox>
+            </HBox>
+        </VBox>
+    </HBox>
+</VBox>
