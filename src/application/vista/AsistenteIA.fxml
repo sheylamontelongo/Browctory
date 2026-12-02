@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="16.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.controlador.CAsistenteIA">
+    <padding>
+        <Insets bottom="18.0" left="22.0" right="22.0" top="18.0" />
+    </padding>
+
+    <!-- FILA SUPERIOR BENTO -->
+    <VBox spacing="4.0" styleClass="bento-cranberry">
+        <padding>
+            <Insets bottom="13.0" left="20.0" right="20.0" top="13.0" />
+        </padding>
+        <Label style="-fx-font-family: 'Georgia'; -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;" text="Asistente Inteligente • Kelly's Browctory AI" />
+        <Label styleClass="subtitulo-cursiva-claro" text="Recomendaciones de horneado, alertas de inventario y estrategia comercial en tiempo real" />
+    </VBox>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <HBox spacing="18.0" VBox.vgrow="ALWAYS">
+
+        <!-- IZQUIERDA: ACCIONES RÁPIDAS Y PULSO EN VIVO -->
+        <VBox prefWidth="320.0" spacing="12.0" styleClass="bento-blanco">
+            <padding>
+                <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
+            </padding>
+
+            <Label styleClass="titulo-seccion" text="Consultas Rápidas" />
+            <Label styleClass="subtitulo-cursiva" text="Analiza tus ventas e inventario al instante" wrapText="true" />
+
+            <Button maxWidth="Infinity" minWidth="-Infinity" onAction="#consultaHorneado" styleClass="boton-secundario" text="¿Qué debo hornear hoy?" />
+            <Button maxWidth="Infinity" minWidth="-Infinity" onAction="#consultaVentas" styleClass="boton-secundario" text="Resumen de ventas y cobros" />
+            <Button maxWidth="Infinity" minWidth="-Infinity" onAction="#consultaPromocion" styleClass="boton-secundario" text="Sugerir promoción o combo" />
+
+            <Separator />
+
+            <VBox spacing="6.0" styleClass="bento-ballet" VBox.vgrow="ALWAYS">
+                <padding>
+                    <Insets bottom="12.0" left="14.0" right="14.0" top="12.0" />
+                </padding>
+                <Label styleClass="etiqueta-campo" text="PULSO EN VIVO (SQL SERVER)" />
+                <Label fx:id="lblPulsoVivo" style="-fx-font-size: 12px; -fx-text-fill: #4A1A33;" text="Cargando métricas..." wrapText="true" />
+            </VBox>
+        </VBox>
+
+        <!-- DERECHA: CONVERSACIÓN -->
+        <VBox spacing="12.0" styleClass="bento-blanco" HBox.hgrow="ALWAYS">
+            <padding>
+                <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
+            </padding>
+
+            <HBox alignment="CENTER_LEFT">
+                <Label styleClass="titulo-seccion" text="Chat del Asistente" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button minWidth="-Infinity" onAction="#limpiarChat" styleClass="boton-secundario" text="Limpiar Chat" />
+            </HBox>
+
+            <TextArea fx:id="txtHistorialChat" editable="false" style="-fx-font-size: 13px; -fx-control-inner-background: #FFF8F7;" wrapText="true" VBox.vgrow="ALWAYS" />
+
+            <HBox spacing="10.0">
+                <TextField fx:id="txtPregunta" onAction="#enviarPregunta" promptText="Escribe tu pregunta sobre ventas, stock o producción..." HBox.hgrow="ALWAYS" />
+                <Button minWidth="-Infinity" onAction="#enviarPregunta" styleClass="boton-primario" text="Preguntar" />
+            </HBox>
+        </VBox>
+    </HBox>
+</VBox>

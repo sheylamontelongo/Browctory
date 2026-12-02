@@ -48,8 +48,8 @@ public class CPrincipal {
     }
 
     @FXML
-    private void abrirIA() {
-        AlertasUI.info("Próximo módulo", "El módulo de Asistente IA se habilitará en el paso 5.");
+    private void abrirAsistenteIA() {
+        cargarVista("/application/vista/AsistenteIA.fxml", btnIA);
     }
 
     private void cargarVista(String rutaFxml, Button botonActivo) {
