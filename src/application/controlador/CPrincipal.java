@@ -39,7 +39,7 @@ public class CPrincipal {
 
     @FXML
     private void abrirDevoluciones() {
-        AlertasUI.info("Próximo módulo", "El módulo de Devoluciones se habilitará en el paso 3.");
+        cargarVista("/application/vista/Devoluciones.fxml", btnDevoluciones);
     }
 
     @FXML
