@@ -225,4 +225,34 @@ public class ProductoDAO implements IRepositorio<Producto> {
         p.setActivo(rs.getBoolean("activo"));
         return p;
     }
+    
+    public boolean eliminarSubcategoria(int idSubcategoria) {
+        String sqlVerificar = "SELECT COUNT(*) FROM Productos WHERE id_subcategoria = ? AND activo = 1";
+        String sqlBaja = "UPDATE Subcategorias SET activo = 0 WHERE id_subcategoria = ?";
+
+        Conexion_SQL db = crearConexion();
+        Connection conn = db.getConexion();
+        if (conn == null) return false;
+
+        try {
+            try (PreparedStatement psVer = conn.prepareStatement(sqlVerificar)) {
+                psVer.setInt(1, idSubcategoria);
+                try (ResultSet rs = psVer.executeQuery()) {
+                    if (rs.next() && rs.getInt(1) > 0) {
+                        return false; 
+                    }
+                }
+            }
+
+            try (PreparedStatement psBaja = conn.prepareStatement(sqlBaja)) {
+                psBaja.setInt(1, idSubcategoria);
+                return psBaja.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al eliminar subcategoría: " + e.getMessage());
+            return false;
+        } finally {
+            db.cerrarConexion();
+        }
+    }
 }

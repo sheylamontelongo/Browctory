@@ -25,7 +25,7 @@
             <Button fx:id="btnVentas" maxWidth="Infinity" onAction="#abrirVentas" styleClass="boton-menu" text="Punto de Venta" />
             <Button fx:id="btnDevoluciones" maxWidth="Infinity" onAction="#abrirDevoluciones" styleClass="boton-menu" text="Devoluciones" />
             <Button fx:id="btnReportes" maxWidth="Infinity" onAction="#abrirReportes" styleClass="boton-menu" text="Reportes PDF" />
-            <Button fx:id="btnIA" maxWidth="Infinity" onAction="#abrirIA" styleClass="boton-menu" text="Asistente IA" />
+            <Button fx:id="btnIA" maxWidth="Infinity" onAction="#abrirAsistenteIA" styleClass="boton-menu" text="Asistente IA" />
 
             <Region VBox.vgrow="ALWAYS" />
 

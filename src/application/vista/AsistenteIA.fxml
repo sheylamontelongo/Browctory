@@ -57,7 +57,15 @@
                 <Button minWidth="-Infinity" onAction="#limpiarChat" styleClass="boton-secundario" text="Limpiar Chat" />
             </HBox>
 
-            <TextArea fx:id="txtHistorialChat" editable="false" style="-fx-font-size: 13px; -fx-control-inner-background: #FFF8F7;" wrapText="true" VBox.vgrow="ALWAYS" />
+            <ScrollPane fx:id="scrollChat" fitToWidth="true" style="-fx-background: #FFF8F7; -fx-background-color: #FFF8F7; -fx-border-color: #F4DADA; -fx-border-radius: 16; -fx-background-radius: 16;" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox fx:id="contenedorMensajes" spacing="10.0" style="-fx-background-color: #FFF8F7;">
+                        <padding>
+                            <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
+                        </padding>
+                    </VBox>
+                </content>
+            </ScrollPane>
 
             <HBox spacing="10.0">
                 <TextField fx:id="txtPregunta" onAction="#enviarPregunta" promptText="Escribe tu pregunta sobre ventas, stock o producción..." HBox.hgrow="ALWAYS" />
