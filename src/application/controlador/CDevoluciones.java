@@ -1,5 +1,8 @@
 package application.controlador;
 
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import application.librerias.AlertasUI;
 import application.modelo.dao.DevolucionDAO;
 import application.modelo.dao.VentaDAO;
@@ -7,78 +10,99 @@ import application.modelo.entidades.DetalleDevolucion;
 import application.modelo.entidades.DetalleVenta;
 import application.modelo.entidades.Devolucion;
 import application.modelo.entidades.Venta;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
 
 public class CDevoluciones {
 
-    @FXML private TextField txtBuscarFolio, txtCantDevolver, txtMotivoDev, txtAnticipoRetenido;
-    @FXML private Label lblEstadoVenta, lblClienteVenta, lblTotalVenta, lblAnticipoVenta, lblMontoReembolsar;
-    @FXML private CheckBox chkReingresaStock;
+    @FXML private TextField txtBuscarFolio;
+    @FXML private Label lblEstadoVenta;
+    @FXML private Label lblClienteVenta;
+    @FXML private Label lblTotalVenta;
+    @FXML private Label lblAnticipoVenta;
 
-    @FXML private TableView<DetalleDevolucion> tablaPartidas;
-    @FXML private TableColumn<DetalleDevolucion, String> colPartProducto, colPartReingresa;
-    @FXML private TableColumn<DetalleDevolucion, Integer> colPartVendida, colPartDevuelta;
-    @FXML private TableColumn<DetalleDevolucion, Double> colPartMonto;
+    @FXML private TableView<FilaPartidaDev> tblPartidas;
+    @FXML private TableColumn<FilaPartidaDev, String> colProducto;
+    @FXML private TableColumn<FilaPartidaDev, Number> colCantVendida;
+    @FXML private TableColumn<FilaPartidaDev, Number> colCantDevolver;
+    @FXML private TableColumn<FilaPartidaDev, String> colReingresa;
+    @FXML private TableColumn<FilaPartidaDev, Number> colSubtotalDev;
 
-    @FXML private TableView<Devolucion> tablaHistorialDev;
-    @FXML private TableColumn<Devolucion, String> colDevFecha, colDevFolio, colDevTipo, colDevMotivo;
-    @FXML private TableColumn<Devolucion, Double> colDevMonto, colDevRetenido;
+    @FXML private TextField txtCantidadDevolver;
+    @FXML private CheckBox chkReingresarStock;
+    @FXML private TextField txtMotivo;
+    @FXML private Label lblMontoReembolso;
 
-    private final VentaDAO ventaDAO = new VentaDAO();
+    @FXML private TableView<Devolucion> tblHistorial;
+    @FXML private TableColumn<Devolucion, String> colHistFecha;
+    @FXML private TableColumn<Devolucion, String> colHistFolio;
+    @FXML private TableColumn<Devolucion, String> colHistTipo;
+    @FXML private TableColumn<Devolucion, Number> colHistDevuelto;
+    @FXML private TableColumn<Devolucion, Number> colHistRetenido;
+    @FXML private TableColumn<Devolucion, String> colHistMotivo;
+
     private final DevolucionDAO devolucionDAO = new DevolucionDAO();
-    private final ObservableList<DetalleDevolucion> partidas = FXCollections.observableArrayList();
-    private Venta ventaActual = null;
+    private final VentaDAO ventaDAO = new VentaDAO();
+    private final ObservableList<FilaPartidaDev> listaPartidas = FXCollections.observableArrayList();
+    private final DateTimeFormatter fmtFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private Venta ventaActual;
 
     @FXML
     public void initialize() {
         configurarTablas();
         cargarHistorial();
+
+        tblPartidas.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+            if (newSel != null) {
+                txtCantidadDevolver.setText(String.valueOf(
+                    newSel.getCantDevolver() > 0 ? newSel.getCantDevolver() : newSel.getCantVendida()
+                ));
+                chkReingresarStock.setSelected(newSel.isReingresa());
+            }
+        });
     }
 
     private void configurarTablas() {
-        colPartProducto.setCellValueFactory(new PropertyValueFactory<>("nombreProducto"));
-        colPartVendida.setCellValueFactory(new PropertyValueFactory<>("cantidadVendida"));
-        colPartDevuelta.setCellValueFactory(new PropertyValueFactory<>("cantidadDevuelta"));
-        colPartMonto.setCellValueFactory(new PropertyValueFactory<>("montoLinea"));
-        colPartReingresa.setCellValueFactory(cell ->
-            new SimpleStringProperty(cell.getValue().isReingresaStock() ? "Sí (Stock)" : "No (Merma)")
-        );
-        tablaPartidas.setItems(partidas);
+        colProducto.setCellValueFactory(c -> c.getValue().productoProperty());
+        colCantVendida.setCellValueFactory(c -> c.getValue().cantVendidaProperty());
+        colCantDevolver.setCellValueFactory(c -> c.getValue().cantDevolverProperty());
+        colReingresa.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().isReingresa() ? "Vitrina (Stock)" : "Merma"));
+        colSubtotalDev.setCellValueFactory(c -> c.getValue().subtotalDevProperty());
+        tblPartidas.setItems(listaPartidas);
 
-        colDevFecha.setCellValueFactory(new PropertyValueFactory<>("fechaFormateada"));
-        colDevFolio.setCellValueFactory(new PropertyValueFactory<>("folioVenta"));
-        colDevTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
-        colDevMonto.setCellValueFactory(new PropertyValueFactory<>("montoDevuelto"));
-        colDevRetenido.setCellValueFactory(new PropertyValueFactory<>("anticipoRetenido"));
-        colDevMotivo.setCellValueFactory(new PropertyValueFactory<>("motivo"));
-    }
-
-    private void cargarHistorial() {
-        tablaHistorialDev.setItems(FXCollections.observableArrayList(devolucionDAO.listarDevoluciones()));
+        colHistFecha.setCellValueFactory(c -> new SimpleStringProperty(
+            c.getValue().getFechaDevolucion() != null ? c.getValue().getFechaDevolucion().format(fmtFecha) : "-"
+        ));
+        colHistFolio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFolioVenta()));
+        colHistTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
+        colHistDevuelto.setCellValueFactory(c -> new SimpleDoubleProperty(c.getValue().getMontoDevuelto()));
+        colHistRetenido.setCellValueFactory(c -> new SimpleDoubleProperty(c.getValue().getAnticipoRetenido()));
+        colHistMotivo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getMotivo()));
     }
 
     @FXML
-    private void buscarVentaPorFolio() {
-        String folio = txtBuscarFolio.getText().trim();
+    private void buscarVenta() {
+        String folio = txtBuscarFolio.getText() != null ? txtBuscarFolio.getText().trim() : "";
         if (folio.isEmpty()) {
-            AlertasUI.advertencia("Folio requerido", "Escribe el folio de la venta (ej. KB-261202-001).");
+            AlertasUI.advertencia("Folio requerido", "Escribe el folio del pedido (ej. KB-261202-001).");
             return;
         }
 
         Venta v = ventaDAO.buscarPorFolio(folio);
         if (v == null) {
-            AlertasUI.error("No encontrada", "No existe ninguna venta con el folio " + folio);
+            AlertasUI.error("No encontrado", "No se encontró ningún pedido con el folio: " + folio);
+            limpiarFormulario();
             return;
         }
 
-        if ("DEVUELTA_TOTAL".equals(v.getEstado())) {
-            AlertasUI.advertencia("Venta ya devuelta", "Esta venta ya tiene una devolución total registrada.");
-            return;
+        if ("DEVUELTA_TOTAL".equalsIgnoreCase(v.getEstado())) {
+            AlertasUI.advertencia("Pedido ya cancelado", "Este pedido ya fue cancelado en su totalidad.");
         }
 
         ventaActual = v;
@@ -87,132 +111,169 @@ public class CDevoluciones {
         lblTotalVenta.setText(String.format("$%.2f", v.getTotal()));
         lblAnticipoVenta.setText(String.format("$%.2f", v.getAnticipo()));
 
-        partidas.clear();
-        for (DetalleVenta dv : v.getDetalles()) {
-            partidas.add(new DetalleDevolucion(
-                dv.getIdProducto(),
-                dv.getCodigoProducto(),
-                dv.getNombreProducto(),
-                dv.getCantidad(),
-                dv.getPrecioUnitario()
+        listaPartidas.clear();
+        for (DetalleVenta d : ventaDAO.listarDetallesDeVenta(v.getId())) {
+            listaPartidas.add(new FilaPartidaDev(
+                d.getIdProducto(),
+                d.getNombreProducto(),
+                d.getCantidad(),
+                d.getPrecioUnitario()
             ));
         }
-        recalcularResumenDev();
+        actualizarResumenPolitica();
     }
 
     @FXML
-    private void alSeleccionarPartida() {
-        DetalleDevolucion sel = tablaPartidas.getSelectionModel().getSelectedItem();
-        if (sel != null) {
-            txtCantDevolver.setText(String.valueOf(sel.getCantidadDevuelta() > 0 ? sel.getCantidadDevuelta() : sel.getCantidadVendida()));
-            chkReingresaStock.setSelected(sel.isReingresaStock());
+    private void seleccionarTodo() {
+        for (FilaPartidaDev f : listaPartidas) {
+            f.setCantDevolver(f.getCantVendida());
+            f.setReingresa(chkReingresarStock.isSelected());
         }
+        tblPartidas.refresh();
+        actualizarResumenPolitica();
     }
 
     @FXML
-    private void aplicarAPartida() {
-        DetalleDevolucion sel = tablaPartidas.getSelectionModel().getSelectedItem();
+    private void aplicarCantidadFila() {
+        FilaPartidaDev sel = tblPartidas.getSelectionModel().getSelectedItem();
         if (sel == null) {
-            AlertasUI.advertencia("Selecciona fila", "Elige un producto de la tabla de partidas.");
+            AlertasUI.advertencia("Selecciona partida", "Haz clic en una fila de la tabla primero.");
             return;
         }
         try {
-            int cant = Integer.parseInt(txtCantDevolver.getText().trim());
-            if (cant < 0 || cant > sel.getCantidadVendida()) {
-                AlertasUI.advertencia("Cantidad inválida", "Debe estar entre 0 y " + sel.getCantidadVendida() + ".");
+            int cant = Integer.parseInt(txtCantidadDevolver.getText().trim());
+            if (cant < 0 || cant > sel.getCantVendida()) {
+                AlertasUI.advertencia("Cantidad inválida", "Debe ser entre 0 y " + sel.getCantVendida());
                 return;
             }
-            sel.setCantidadDevuelta(cant);
-            sel.setReingresaStock(chkReingresaStock.isSelected());
-            tablaPartidas.refresh();
-            recalcularResumenDev();
+            sel.setCantDevolver(cant);
+            sel.setReingresa(chkReingresarStock.isSelected());
+            tblPartidas.refresh();
+            actualizarResumenPolitica();
         } catch (NumberFormatException e) {
-            AlertasUI.advertencia("Formato inválido", "Ingresa un número entero.");
+            AlertasUI.error("Dato inválido", "Ingresa una cantidad numérica válida.");
         }
     }
 
-    @FXML
-    private void marcarDevolucionTotal() {
-        if (partidas.isEmpty()) return;
-        for (DetalleDevolucion d : partidas) {
-            d.setCantidadDevuelta(d.getCantidadVendida());
-            d.setReingresaStock(chkReingresaStock.isSelected());
-        }
-        tablaPartidas.refresh();
-        recalcularResumenDev();
+    private void actualizarResumenPolitica() {
+        double retenido = ventaActual != null ? ventaActual.getAnticipo() : 0.0;
+        lblMontoReembolso.setText(String.format("Sin reembolso ($0.00) • Retenido: $%.2f", retenido));
     }
 
     @FXML
-    private void recalcularResumenDev() {
-        double brutoDevuelto = partidas.stream().mapToDouble(DetalleDevolucion::getMontoLinea).sum();
-        double retenido = leerDoubleSeguro(txtAnticipoRetenido.getText());
-        double netoReembolsar = Math.max(0.0, brutoDevuelto - retenido);
-        lblMontoReembolsar.setText(String.format("$%.2f", netoReembolsar));
-    }
-
-    @FXML
-    private void confirmarDevolucion() {
+    private void procesarDevolucion() {
         if (ventaActual == null) {
-            AlertasUI.advertencia("Sin venta", "Busca primero una venta por su folio.");
+            AlertasUI.advertencia("Sin pedido", "Busca primero el folio del pedido a cancelar.");
+            return;
+        }
+        if ("DEVUELTA_TOTAL".equalsIgnoreCase(ventaActual.getEstado())) {
+            AlertasUI.advertencia("Operación no permitida", "Este pedido ya está cancelado por completo.");
             return;
         }
 
-        int totalPiezasDevueltas = partidas.stream().mapToInt(DetalleDevolucion::getCantidadDevuelta).sum();
-        int totalPiezasVendidas = partidas.stream().mapToInt(DetalleDevolucion::getCantidadVendida).sum();
-
-        if (totalPiezasDevueltas <= 0) {
-            AlertasUI.advertencia("Sin piezas", "Marca al menos una pieza para devolver.");
-            return;
-        }
-
-        String motivo = txtMotivoDev.getText().trim();
+        String motivo = txtMotivo.getText() != null ? txtMotivo.getText().trim() : "";
         if (motivo.isEmpty()) {
-            AlertasUI.advertencia("Motivo requerido", "Escribe el motivo de la devolución o cancelación.");
+            AlertasUI.advertencia("Motivo requerido", "Describe el motivo o resolución de la cancelación.");
             return;
         }
 
-        double brutoDevuelto = partidas.stream().mapToDouble(DetalleDevolucion::getMontoLinea).sum();
-        double retenido = leerDoubleSeguro(txtAnticipoRetenido.getText());
-        double netoReembolsar = Math.max(0.0, brutoDevuelto - retenido);
+        List<DetalleDevolucion> detalles = new ArrayList<>();
+        int totalVendidas = 0;
+        int totalCanceladas = 0;
+
+        for (FilaPartidaDev f : listaPartidas) {
+            totalVendidas += f.getCantVendida();
+            totalCanceladas += f.getCantDevolver();
+            if (f.getCantDevolver() > 0) {
+                DetalleDevolucion dd = new DetalleDevolucion();
+                dd.setIdProducto(f.getIdProducto());
+                dd.setCantidadDevuelta(f.getCantDevolver());
+                dd.setPrecioUnitario(f.getCantDevolver() * f.getPrecioUnitario());
+                dd.setReingresaStock(f.isReingresa());
+                detalles.add(dd);
+            }
+        }
+
+        if (detalles.isEmpty()) {
+            AlertasUI.advertencia("Sin piezas seleccionadas", "Selecciona al menos 1 pieza o haz clic en 'Cancelar Todo el Pedido'.");
+            return;
+        }
+
+        // Política Kelly's Browctory: sin reembolso monetario ($0.00), anticipo pagado queda retenido
+        double anticipoRetenido = ventaActual.getAnticipo();
 
         Devolucion dev = new Devolucion();
         dev.setIdVenta(ventaActual.getId());
         dev.setFolioVenta(ventaActual.getFolio());
         dev.setIdUsuario(1);
-        dev.setTipo(totalPiezasDevueltas == totalPiezasVendidas ? "TOTAL" : "PARCIAL");
+        dev.setTipo(totalCanceladas >= totalVendidas ? "TOTAL" : "PARCIAL");
         dev.setMotivo(motivo);
-        dev.setMontoDevuelto(netoReembolsar);
-        dev.setAnticipoRetenido(retenido);
-        dev.setDetalles(partidas);
+        dev.setMontoDevuelto(0.0);
+        dev.setAnticipoRetenido(anticipoRetenido);
+        dev.setDetalles(detalles);
 
         if (devolucionDAO.registrarDevolucionCompleta(dev)) {
-            AlertasUI.info("Devolución registrada", "Devolución " + dev.getTipo() + " aplicada correctamente al folio " + ventaActual.getFolio());
-            limpiarVista();
+            AlertasUI.info(
+                "Cancelación registrada",
+                String.format("Cancelación %s aplicada.\nReembolso al cliente: $0.00\nAnticipo retenido: $%.2f",
+                    dev.getTipo(), anticipoRetenido)
+            );
+            limpiarFormulario();
             cargarHistorial();
         } else {
-            AlertasUI.error("Error", "No se pudo registrar la devolución.");
+            AlertasUI.error("Error", "No se pudo registrar la cancelación en la base de datos.");
         }
     }
 
-    private void limpiarVista() {
+    private void cargarHistorial() {
+        tblHistorial.setItems(FXCollections.observableArrayList(devolucionDAO.listarDevoluciones()));
+    }
+
+    private void limpiarFormulario() {
         ventaActual = null;
-        partidas.clear();
-        txtBuscarFolio.clear();
-        txtMotivoDev.clear();
-        txtAnticipoRetenido.setText("0.00");
-        txtCantDevolver.setText("0");
-        lblEstadoVenta.setText("Sin venta cargada");
+        listaPartidas.clear();
+        lblEstadoVenta.setText("Sin pedido cargado");
         lblClienteVenta.setText("-");
         lblTotalVenta.setText("$0.00");
         lblAnticipoVenta.setText("$0.00");
-        lblMontoReembolsar.setText("$0.00");
+        txtCantidadDevolver.setText("0");
+        txtMotivo.clear();
+        lblMontoReembolso.setText("Sin reembolso ($0.00)");
     }
 
-    private double leerDoubleSeguro(String texto) {
-        try {
-            return texto == null || texto.isBlank() ? 0.0 : Double.parseDouble(texto.trim());
-        } catch (NumberFormatException e) {
-            return 0.0;
+    public static class FilaPartidaDev {
+        private final int idProducto;
+        private final double precioUnitario;
+        private final SimpleStringProperty producto;
+        private final SimpleIntegerProperty cantVendida;
+        private final SimpleIntegerProperty cantDevolver;
+        private final SimpleBooleanProperty reingresa;
+        private final SimpleDoubleProperty subtotalDev;
+
+        public FilaPartidaDev(int idProducto, String producto, int cantVendida, double precioUnitario) {
+            this.idProducto = idProducto;
+            this.precioUnitario = precioUnitario;
+            this.producto = new SimpleStringProperty(producto);
+            this.cantVendida = new SimpleIntegerProperty(cantVendida);
+            this.cantDevolver = new SimpleIntegerProperty(0);
+            this.reingresa = new SimpleBooleanProperty(true);
+            this.subtotalDev = new SimpleDoubleProperty(0.0);
         }
+
+        public int getIdProducto() { return idProducto; }
+        public double getPrecioUnitario() { return precioUnitario; }
+        public String getProducto() { return producto.get(); }
+        public SimpleStringProperty productoProperty() { return producto; }
+        public int getCantVendida() { return cantVendida.get(); }
+        public SimpleIntegerProperty cantVendidaProperty() { return cantVendida; }
+        public int getCantDevolver() { return cantDevolver.get(); }
+        public void setCantDevolver(int v) {
+            cantDevolver.set(v);
+            subtotalDev.set(v * precioUnitario);
+        }
+        public SimpleIntegerProperty cantDevolverProperty() { return cantDevolver; }
+        public boolean isReingresa() { return reingresa.get(); }
+        public void setReingresa(boolean v) { reingresa.set(v); }
+        public SimpleDoubleProperty subtotalDevProperty() { return subtotalDev; }
     }
 }

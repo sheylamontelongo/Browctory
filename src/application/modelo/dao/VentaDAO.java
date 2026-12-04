@@ -242,4 +242,23 @@ public class VentaDAO {
         if (tsVenta != null) v.setFechaVenta(tsVenta.toLocalDateTime());
         return v;
     }
+    
+    public boolean liquidarPedido(String folio) {
+        String sql = """
+            UPDATE Ventas
+            SET anticipo = total,
+                estado = 'COMPLETADA'
+            WHERE folio = ? AND estado = 'PENDIENTE_ENTREGA'
+        """;
+        Conexion_SQL db = crearConexion();
+        try (PreparedStatement ps = db.getConexion().prepareStatement(sql)) {
+            ps.setString(1, folio.trim());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Error al liquidar pedido: " + e.getMessage());
+            return false;
+        } finally {
+            db.cerrarConexion();
+        }
+    }
 }

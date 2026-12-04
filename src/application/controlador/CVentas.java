@@ -34,6 +34,8 @@ public class CVentas {
     @FXML private TableColumn<DetalleVenta, Integer> colCarCant;
     @FXML private TableColumn<DetalleVenta, Double> colCarPrecio, colCarSubtotal;
 
+    @FXML private TextField txtFolioLiquidar;
+    
     private final ProductoDAO productoDAO = new ProductoDAO();
     private final VentaDAO ventaDAO = new VentaDAO();
     private final ObservableList<DetalleVenta> carrito = FXCollections.observableArrayList();
@@ -245,6 +247,37 @@ public class CVentas {
         ticketDialog.setHeaderText("Venta registrada con éxito");
         ticketDialog.getDialogPane().setContent(areaTicket);
         ticketDialog.showAndWait();
+    }
+    
+    @FXML
+    private void liquidarPedidoPendiente() {
+        String folio = txtFolioLiquidar.getText() != null ? txtFolioLiquidar.getText().trim() : "";
+        if (folio.isEmpty()) {
+            AlertasUI.advertencia("Folio requerido", "Ingresa el folio del pedido pendiente (ej. KB-261202-003).");
+            return;
+        }
+
+        Venta v = ventaDAO.buscarPorFolio(folio);
+        if (v == null) {
+            AlertasUI.error("No encontrado", "No existe ningún pedido con el folio: " + folio);
+            return;
+        }
+
+        if (!"PENDIENTE_ENTREGA".equalsIgnoreCase(v.getEstado())) {
+            AlertasUI.advertencia("Sin saldo pendiente", "El pedido " + folio + " ya tiene estado: " + v.getEstado());
+            return;
+        }
+
+        boolean ok = AlertasUI.confirmar(
+            "Liquidar Pedido",
+            String.format("Cliente: %s\nTotal del pedido: $%.2f\nAnticipo pagado: $%.2f\nSaldo a cobrar hoy: $%.2f\n\n¿Confirmar pago completo?",
+                v.getClienteNombre(), v.getTotal(), v.getAnticipo(), v.getSaldoPendiente())
+        );
+
+        if (ok && ventaDAO.liquidarPedido(folio)) {
+            AlertasUI.info("Pedido liquidado", "El pedido " + folio + " quedó marcado como COMPLETADA ($0.00 pendiente).");
+            txtFolioLiquidar.clear();
+        }
     }
 
     private double leerDoubleSeguro(String texto) {

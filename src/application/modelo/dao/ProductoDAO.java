@@ -21,20 +21,62 @@ public class ProductoDAO implements IRepositorio<Producto> {
 
     @Override
     public boolean registrar(Producto p) {
-        String sql = "INSERT INTO Productos (codigo, id_subcategoria, nombre, descripcion, precio_venta, costo_produccion, stock_actual, stock_minimo, es_temporada, ruta_imagen, activo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)";
+        String sqlVerificarInactivo = "SELECT id_producto FROM Productos WHERE codigo = ? AND activo = 0";
+        String sqlReactivar = """
+            UPDATE Productos
+            SET id_subcategoria = ?, nombre = ?, descripcion = ?, precio_venta = ?,
+                costo_produccion = ?, stock_actual = ?, stock_minimo = ?,
+                es_temporada = ?, ruta_imagen = ?, activo = 1
+            WHERE id_producto = ?
+        """;
+        String sqlInsertar = """
+            INSERT INTO Productos (id_subcategoria, codigo, nombre, descripcion, precio_venta,
+                                   costo_produccion, stock_actual, stock_minimo, es_temporada, ruta_imagen, activo)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+        """;
+
         Conexion_SQL db = crearConexion();
-        try (PreparedStatement ps = db.getConexion().prepareStatement(sql)) {
-            ps.setString(1, p.getCodigo());
-            ps.setInt(2, p.getIdSubcategoria());
-            ps.setString(3, p.getNombre());
-            ps.setString(4, p.getDescripcion());
-            ps.setDouble(5, p.getPrecioVenta());
-            ps.setDouble(6, p.getCostoProduccion());
-            ps.setInt(7, p.getStockActual());
-            ps.setInt(8, p.getStockMinimo());
-            ps.setBoolean(9, p.isEsTemporada());
-            ps.setString(10, p.getRutaImagen());
-            return ps.executeUpdate() > 0;
+        Connection conn = db.getConexion();
+        if (conn == null) return false;
+
+        try {
+            // 1. Si existe un producto inactivo con ese código, lo reactiva y actualiza
+            try (PreparedStatement psCheck = conn.prepareStatement(sqlVerificarInactivo)) {
+                psCheck.setString(1, p.getCodigo());
+                try (ResultSet rs = psCheck.executeQuery()) {
+                    if (rs.next()) {
+                        int idExistente = rs.getInt("id_producto");
+                        try (PreparedStatement psUpd = conn.prepareStatement(sqlReactivar)) {
+                            psUpd.setInt(1, p.getIdSubcategoria());
+                            psUpd.setString(2, p.getNombre());
+                            psUpd.setString(3, p.getDescripcion());
+                            psUpd.setDouble(4, p.getPrecioVenta());
+                            psUpd.setDouble(5, p.getCostoProduccion());
+                            psUpd.setInt(6, p.getStockActual());
+                            psUpd.setInt(7, p.getStockMinimo());
+                            psUpd.setBoolean(8, p.isEsTemporada());
+                            psUpd.setString(9, p.getRutaImagen());
+                            psUpd.setInt(10, idExistente);
+                            return psUpd.executeUpdate() > 0;
+                        }
+                    }
+                }
+            }
+
+            // 2. Si no existía, hace el INSERT normal
+            try (PreparedStatement psIns = conn.prepareStatement(sqlInsertar)) {
+                psIns.setInt(1, p.getIdSubcategoria());
+                psIns.setString(2, p.getCodigo());
+                psIns.setString(3, p.getNombre());
+                psIns.setString(4, p.getDescripcion());
+                psIns.setDouble(5, p.getPrecioVenta());
+                psIns.setDouble(6, p.getCostoProduccion());
+                psIns.setInt(7, p.getStockActual());
+                psIns.setInt(8, p.getStockMinimo());
+                psIns.setBoolean(9, p.isEsTemporada());
+                psIns.setString(10, p.getRutaImagen());
+                return psIns.executeUpdate() > 0;
+            }
         } catch (SQLException e) {
             System.err.println("Error al registrar producto: " + e.getMessage());
             return false;
